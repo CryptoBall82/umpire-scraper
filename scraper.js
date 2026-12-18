@@ -6,12 +6,51 @@ const cheerio = require('cheerio');
 const fs = require('fs');
 // Import the 'path' module to help with file paths
 const path = require('path');
+// Import Playwright as a fallback for 403/503 blocks
+const { chromium } = require('playwright');
 
 // --- URL for Alpharetta Park (Blue Sombrero) ---
 const alpharettaUrl = 'https://leagues.bluesombrero.com/Default.aspx?tabid=1508807&mid=1621009&templateid=0&ctl=viewallfieldstatus';
 
 // --- URL for Ocee Park ---
 const oceeParkUrl = 'https://www.oceepark.com/';
+
+// Helper: try fast axios request first, fall back to Playwright if blocked
+async function fetchHtmlWithFallback(url) {
+    try {
+        const response = await axios.get(url, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.9',
+            },
+            timeout: 15000
+        });
+        return response.data;
+    } catch (error) {
+        const status = error.response?.status;
+        if (status !== 403 && status !== 503) {
+            throw error;
+        }
+        console.log(`Axios returned ${status} for ${url}. Falling back to Playwright...`);
+    }
+
+    let browser;
+    try {
+        browser = await chromium.launch({ headless: true });
+        const context = await browser.newContext({
+            userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            locale: 'en-US',
+        });
+        const page = await context.newPage();
+        await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+        return await page.content();
+    } finally {
+        if (browser) {
+            await browser.close();
+        }
+    }
+}
 
 // Helper function to determine status from Blue Sombrero class string
 function determineBlueSombreroStatus(classString) {
@@ -37,13 +76,13 @@ function determineOceeStatus(statusText) {
 
 // --- FUNCTION: Scrape Alpharetta Park (Blue Sombrero) Data ---
 async function scrapeAlpharettaData() {
-    console.log(`Workspaceing Alpharetta data from: ${alpharettaUrl}`);
+    console.log(`Fetching Alpharetta data from: ${alpharettaUrl}`);
     const response = await axios.get(alpharettaUrl);
     const html = response.data;
     console.log('Successfully fetched Alpharetta HTML!');
     const $ = cheerio.load(html);
 
-    const parks = []; // To store data for parks found on this site
+    const parks = [];
     const parkBlocksSelector = 'div.fs-right > div.fs-item';
 
     $(parkBlocksSelector).each((index, parkElement) => {
@@ -55,7 +94,7 @@ async function scrapeAlpharettaData() {
         const parkData = {
             name: parkName,
             address: parkAddress,
-            source: "Alpharetta Youth Baseball (Blue Sombrero)", // Added source
+            source: "Alpharetta Youth Baseball (Blue Sombrero)",
             overallStatus: overallParkStatus,
             fields: []
         };
@@ -87,28 +126,20 @@ async function scrapeAlpharettaData() {
 // --- FUNCTION: Scrape Ocee Park Data ---
 async function scrapeOceeParkData() {
     console.log(`Fetching Ocee Park data from: ${oceeParkUrl}`);
-    const response = await axios.get(oceeParkUrl, {
-        headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.9',
-        }
-    });
-    const html = response.data;
+    const html = await fetchHtmlWithFallback(oceeParkUrl);
     console.log('Successfully fetched Ocee Park HTML!');
     const $ = cheerio.load(html);
 
     // Match the new main-page "FIELD STATUS" heading (case-insensitive)
     const statusHeading = $('h2').filter((_, el) => {
         return $(el).text().trim().toUpperCase() === 'FIELD STATUS';
-    }).last(); // .last() avoids the duplicate "## Field Status" tab/anchor above the actual section
+    }).last();
 
     if (statusHeading.length === 0) {
         console.log('Field Status section not found on Ocee Park page.');
         return [];
     }
 
-    // Grab the status text immediately following the heading (or from its container)
     let statusMessage = statusHeading.next().text().trim();
     if (!statusMessage) {
         statusMessage = statusHeading.parent().text().replace(/field status/i, '').trim();
@@ -142,19 +173,17 @@ async function scrapeOceeParkData() {
     return [oceeParkData];
 }
 
-
 // --- Main Function to Fetch All Data and Save ---
 async function fetchAllDataAndSave() {
     try {
         console.log("Starting data scrape for all sources...");
         const alpharettaParks = await scrapeAlpharettaData();
-        const oceeParkDataArray = await scrapeOceeParkData(); 
+        const oceeParkDataArray = await scrapeOceeParkData();
 
-        const allParksData = [...alpharettaParks, ...oceeParkDataArray]; 
+        const allParksData = [...alpharettaParks, ...oceeParkDataArray];
 
         if (allParksData.length === 0) {
             console.log("No data scraped from any source.");
-            // fs.writeFileSync(path.join(__dirname, 'field_statuses.json'), JSON.stringify([], null, 2)); // Optionally write empty array
             return;
         }
 
@@ -165,15 +194,13 @@ async function fetchAllDataAndSave() {
 
     } catch (error) {
         console.error('Error during main fetching or saving process:', error.message);
-        // Enhanced error logging for debugging
-        if (error.response) { 
+        if (error.response) {
             console.error('Error Response Status:', error.response.status);
             console.error('Error Response Headers:', error.response.headers);
-            // console.error('Error Response Data:', error.response.data); // Be careful with logging large HTML responses
         } else if (error.request) {
             console.error('Error Request Data:', error.request);
         } else {
-            console.error('Error Details:', error); // General error
+            console.error('Error Details:', error);
         }
     }
 }
