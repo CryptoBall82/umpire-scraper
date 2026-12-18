@@ -8,57 +8,57 @@
       {
         "name": "Wills Park - Batting Pavilion",
         "status": "Open",
-        "updateTime": "(Last updated 07/25/26 at 08:41 AM )"
+        "updateTime": "(Last updated 10/11/26 at 07:49 AM )"
       },
       {
         "name": "Wills Park - Field 1",
         "status": "Open",
-        "updateTime": "(Last updated 07/25/26 at 08:41 AM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field 2",
         "status": "Open",
-        "updateTime": "(Last updated 07/25/26 at 08:41 AM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field 3",
         "status": "Open",
-        "updateTime": "(Last updated 07/27/26 at 01:18 PM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field 4",
         "status": "Open",
-        "updateTime": "(Last updated 07/24/26 at 03:47 PM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field 5",
         "status": "Open",
-        "updateTime": "(Last updated 07/27/26 at 01:18 PM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field 6",
         "status": "Open",
-        "updateTime": "(Last updated 07/25/26 at 08:44 AM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field 7",
         "status": "Open",
-        "updateTime": "(Last updated 07/27/26 at 01:18 PM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field 8",
         "status": "Open",
-        "updateTime": "(Last updated 07/27/26 at 01:18 PM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field T1",
         "status": "Open",
-        "updateTime": "(Last updated 07/27/26 at 01:18 PM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Wills Park - Field T2",
         "status": "Open",
-        "updateTime": "(Last updated 07/25/26 at 08:41 AM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       }
     ]
   },
@@ -71,35 +71,22 @@
       {
         "name": "Webb Bridge Park - Field A",
         "status": "Open",
-        "updateTime": "(Last updated 08/29/26 at 11:27 AM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Webb Bridge Park - Field B",
         "status": "Open",
-        "updateTime": "(Last updated 08/29/26 at 11:27 AM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Webb Bridge Park - Field C",
         "status": "Open",
-        "updateTime": "(Last updated 08/29/26 at 11:27 AM )"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       },
       {
         "name": "Webb Bridge Park - Field D",
         "status": "Open",
-        "updateTime": "(Last updated 08/29/26 at 11:27 AM )"
-      }
-    ]
-  },
-  {
-    "name": "Ocee Park",
-    "address": "10900 Buice Rd, Johns Creek, GA 30022",
-    "source": "OceePark.com",
-    "overallStatus": "Open",
-    "fields": [
-      {
-        "name": "Ocee Park - All Fields",
-        "status": "Open",
-        "updateTime": "9/9/2026, 2:53:21 PM"
+        "updateTime": "(Last updated 11/06/26 at 09:15 PM )"
       }
     ]
   }
