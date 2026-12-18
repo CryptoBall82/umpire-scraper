@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install Playwright and Chromium
+        run: npm install playwright --no-save && npx playwright install --with-deps chromium
+
       - name: Run scraper script
         run: node scraper.js
 
