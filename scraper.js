@@ -11,7 +11,7 @@ const path = require('path');
 const alpharettaUrl = 'https://leagues.bluesombrero.com/Default.aspx?tabid=1508807&mid=1621009&templateid=0&ctl=viewallfieldstatus';
 
 // --- URL for Ocee Park ---
-const oceeParkUrl = 'https://www.oceepark.com/home';
+const oceeParkUrl = 'https://www.oceepark.com/';
 
 // Helper function to determine status from Blue Sombrero class string
 function determineBlueSombreroStatus(classString) {
@@ -86,23 +86,33 @@ async function scrapeAlpharettaData() {
 
 // --- FUNCTION: Scrape Ocee Park Data ---
 async function scrapeOceeParkData() {
-    console.log(`Workspaceing Ocee Park data from: ${oceeParkUrl}`);
-    const response = await axios.get(oceeParkUrl);
+    console.log(`Fetching Ocee Park data from: ${oceeParkUrl}`);
+    const response = await axios.get(oceeParkUrl, {
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9',
+        }
+    });
     const html = response.data;
     console.log('Successfully fetched Ocee Park HTML!');
     const $ = cheerio.load(html);
 
-    // Look for the Field Status section in the sidebar
-    const statusSpan = $('span.sidebarTitlesN:contains("Field Status")');
-    
-    if (statusSpan.length === 0) {
+    // Match the new main-page "FIELD STATUS" heading (case-insensitive)
+    const statusHeading = $('h2').filter((_, el) => {
+        return $(el).text().trim().toUpperCase() === 'FIELD STATUS';
+    }).last(); // .last() avoids the duplicate "## Field Status" tab/anchor above the actual section
+
+    if (statusHeading.length === 0) {
         console.log('Field Status section not found on Ocee Park page.');
         return [];
     }
 
-    // Get the status message from the list-group-item span
-    const statusMessageElement = statusSpan.closest('div.rightSideBarNav').find('span.list-group-item');
-    const statusMessage = statusMessageElement.text().trim();
+    // Grab the status text immediately following the heading (or from its container)
+    let statusMessage = statusHeading.next().text().trim();
+    if (!statusMessage) {
+        statusMessage = statusHeading.parent().text().replace(/field status/i, '').trim();
+    }
 
     if (!statusMessage) {
         console.log('No status message found in Field Status section.');
@@ -111,10 +121,8 @@ async function scrapeOceeParkData() {
 
     console.log(`Ocee Park status message: "${statusMessage}"`);
 
-    // Parse the status message to determine overall status
     const overallStatus = determineOceeStatus(statusMessage);
 
-    // Create a single field entry for Ocee Park with the overall status
     const oceeParkData = {
         name: "Ocee Park",
         address: "10900 Buice Rd, Johns Creek, GA 30022",
@@ -124,6 +132,7 @@ async function scrapeOceeParkData() {
             {
                 name: "Ocee Park - All Fields",
                 status: overallStatus,
+                message: statusMessage,
                 updateTime: new Date().toLocaleString()
             }
         ]
